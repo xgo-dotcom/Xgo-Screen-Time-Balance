@@ -24,8 +24,9 @@ ok(fs.readFileSync(path.join(dir,"BRANCH-PROTECTION.md"),"utf8").includes("main"
 ok(fs.readFileSync(path.join(dir,"CODE_OF_CONDUCT.md"),"utf8").length > 100, "code of conduct present");
 
 // Safety: no network / eval / external resources
-["fetch(","XMLHttpRequest","WebSocket","eval(","http://","https://","<script src","@import","url(http"]
+["fetch(","XMLHttpRequest","WebSocket","eval(","http://","<script src","@import","url(http"]
   .forEach(s => ok(!html.includes(s), "no " + s));
+ok(!html.replace(/href="https:\/\/(?:buy\.stripe\.com|checkout\.stripe\.com|www\.paypal\.com)\/[^"]+"/g, 'href=""').includes("https://"), "no https:// except Stripe/PayPal subscription links");
 ok(!/<link(?![^>]*href="data:image\/webp;base64,)[^>]*>/.test(html), "no external links (embedded favicon only)");
 ok(html.includes("localStorage"), "localStorage only persistence");
 ok(!/getUserMedia|geolocation|Notification\.|serviceWorker/.test(html), "no device APIs / monitoring hooks");
@@ -33,7 +34,7 @@ ok(!/getUserMedia|geolocation|Notification\.|serviceWorker/.test(html), "no devi
 // Title, version, price, honest limits
 ok(html.includes("<title>Xgo Screen Time Balance v1000.0</title>"), "title v1000.0");
 ok(html.includes("v1000.0"), "version label");
-ok(html.includes("US$19") && readme.includes("US$19"), "US$19 in app and readme");
+ok(html.includes("A$20/month") && readme.includes("A$20/month"), "A$20/month in app and readme");
 ["Manual entry only","does not track device","no tracking","monitoring","No accounts","not medical advice","localStorage only"]
   .forEach(s => ok(html.toLowerCase().includes(s.toLowerCase()), "honest limit: " + s));
 ["Manual entry only","does not track","no tracking","not medical advice","All Rights Reserved"]
